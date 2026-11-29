@@ -10,6 +10,16 @@ const BKK_TIME = new Intl.DateTimeFormat("en-GB", {
 });
 const BKK_DATE = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok" });
 
+/** Bangkok "HH:MM" of an instant. */
+export function bangkokTimeOf(timeUtc: string): string {
+  return BKK_TIME.format(new Date(timeUtc));
+}
+
+/** Bangkok calendar date (YYYY-MM-DD) of an instant. */
+export function bangkokDateOf(timeUtc: string): string {
+  return BKK_DATE.format(new Date(timeUtc));
+}
+
 /**
  * "ก่อนตลาดเปิด (21:30 น.)", "หลังตลาดปิด (04:00 น. เช้าวันถัดไป)", "ระหว่างตลาดเปิด", "ยังไม่ระบุเวลา".
  * `usDate` is the event's US date; times are shown in Bangkok.

@@ -7,10 +7,10 @@ so nothing past here ever sees a float. Times are UTC.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Literal, Protocol
+from typing import Any, Literal, Protocol
 
 # ---------------------------------------------------------------- errors
 
@@ -108,9 +108,11 @@ class NewsItem:
 @dataclass(frozen=True, slots=True)
 class MacroEvent:
     name: str  # e.g. "FOMC", "CPI", "NFP"
-    event_date: date
+    event_date: date  # US date
     event_time_utc: datetime | None
     country: str
+    source: str = ""  # one per kind (e.g. "fed_fomc", "fred_cpi"), so two on one day both fit
+    details: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass(frozen=True, slots=True)

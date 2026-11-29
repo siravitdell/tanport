@@ -73,6 +73,30 @@ class ProviderHttp:
         params: Mapping[str, str] | None = None,
         headers: Mapping[str, str] | None = None,
     ) -> Any:
+        resp = await self._get(url, params=params, headers=headers)
+        try:
+            return resp.json()
+        except ValueError:
+            path = httpx.URL(url).path
+            raise ProviderResponseError(self.provider, f"invalid JSON from {path}") from None
+
+    async def get_text(
+        self,
+        url: str,
+        *,
+        params: Mapping[str, str] | None = None,
+        headers: Mapping[str, str] | None = None,
+    ) -> str:
+        """Same limits, retries and errors as get_json, for HTML/plain-text sources."""
+        return (await self._get(url, params=params, headers=headers)).text
+
+    async def _get(
+        self,
+        url: str,
+        *,
+        params: Mapping[str, str] | None,
+        headers: Mapping[str, str] | None,
+    ) -> httpx.Response:
         path = httpx.URL(url).path
         last_problem = "no attempt made"
         for attempt in range(self._retries + 1):
@@ -123,10 +147,7 @@ class ProviderHttp:
                 raise ProviderResponseError(
                     self.provider, f"HTTP {status} on {path}: {_body_snippet(resp, sent)}"
                 )
-            try:
-                return resp.json()
-            except ValueError:
-                raise ProviderResponseError(self.provider, f"invalid JSON from {path}") from None
+            return resp
 
         raise ProviderUnavailableError(
             self.provider, f"{path} failed after {self._retries + 1} attempts ({last_problem})"

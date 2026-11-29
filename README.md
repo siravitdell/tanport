@@ -69,6 +69,7 @@ Fill in `.env`:
 | `FINNHUB_API_KEY` | https://finnhub.io/dashboard |
 | `TIINGO_API_KEY` | https://www.tiingo.com/account/api/token |
 | `ALPHAVANTAGE_API_KEY` | https://www.alphavantage.co/support/#api-key |
+| `FRED_API_KEY` | https://fredaccount.stlouisfed.org/apikeys (free): CPI and jobs-report release dates. Without it only FOMC meetings appear. |
 | `BOT_API_TOKEN` | https://portal.api.bot.or.th/: sign up, subscribe to **Exchange Rates**, then copy the token from *My apps* |
 | `INVITE_CODE` | Any hard-to-guess string. People need it to register; leave it empty to close registration. |
 
@@ -121,6 +122,7 @@ The import is **all-or-nothing**: if any row is invalid, nothing is saved, and t
 | `sync_dividends` | 06:00 |
 | `sync_earnings` | 06:00 (one Finnhub call per held ticker; 30 days back to 90 ahead) |
 | `sync_news` | every 30 min at :07 and :37 (company news, de-duplicated; kept 180 days) |
+| `sync_macro` | 06:00 (FOMC from the Fed's calendar page; CPI/NFP dates from FRED, needs `FRED_API_KEY`) |
 | `sync_fx` | 18:30, and once at worker start-up |
 | `cleanup_sessions` | 04:00 |
 
@@ -254,5 +256,6 @@ All endpoints except health, register and login need a logged-in session cookie.
 - [x] `GET /api/day/{date}` and the full day panel (holdings' moves, events, news with links)
 
 **Phase 3**: LINE morning digest, macro events (FOMC/CPI/NFP), DCA income projection, polish
+- [x] Macro events: FOMC (Fed calendar page) + CPI/NFP (FRED), Bangkok times
 
 **Phase 4 (last)**: LLM news summaries (Thai) with an importance score; news chips on the calendar grid

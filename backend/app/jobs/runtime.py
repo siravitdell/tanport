@@ -7,18 +7,21 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass
 
 import httpx
+import structlog
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.config import Settings, get_settings
 from app.providers.alphavantage import AlphaVantageDividendProvider
-from app.providers.base import ProviderError
+from app.providers.base import MacroProvider, ProviderError
 from app.providers.bot_fx import BotFxProvider
+from app.providers.fed import FedFomcProvider
 from app.providers.finnhub import (
     FinnhubEarningsProvider,
     FinnhubNewsProvider,
     FinnhubQuoteProvider,
 )
+from app.providers.fred import FredReleaseProvider
 from app.providers.http import ProviderHttp
 from app.providers.tiingo import TiingoPriceProvider
 from app.ratelimit import provider_limiter
@@ -38,6 +41,16 @@ class Runtime:
     session_factory: async_sessionmaker[AsyncSession]
     redis: Redis
     http: httpx.AsyncClient
+
+    def fed_fomc(self) -> FedFomcProvider:
+        return FedFomcProvider(ProviderHttp("fed", self.http, provider_limiter(self.redis, "fed")))
+
+    def fred_releases(self) -> FredReleaseProvider:
+        key = self.config.fred_api_key.get_secret_value()
+        if not key:
+            raise ProviderNotConfiguredError("fred", "FRED_API_KEY is not set")
+        http = ProviderHttp("fred", self.http, provider_limiter(self.redis, "fred"))
+        return FredReleaseProvider(http, key)
 
     def bot_fx(self) -> BotFxProvider:
         token = self.config.bot_api_token.get_secret_value()
@@ -96,6 +109,16 @@ class Runtime:
             extra_limits=[(provider_limiter(self.redis, "alphavantage_burst"), 10)],
         )
         return AlphaVantageDividendProvider(http, key)
+
+
+def macro_providers(rt: Runtime) -> list[MacroProvider]:
+    """FOMC always; CPI/NFP when FRED_API_KEY is set (otherwise logged and skipped)."""
+    providers: list[MacroProvider] = [rt.fed_fomc()]
+    try:
+        providers.append(rt.fred_releases())
+    except ProviderNotConfiguredError as exc:
+        structlog.get_logger().warning("macro.fred_not_configured", error=str(exc))
+    return providers
 
 
 @asynccontextmanager

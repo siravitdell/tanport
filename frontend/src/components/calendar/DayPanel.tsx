@@ -6,6 +6,7 @@ import type { CalendarDay, CalendarEvent, DayNewsItem, DayResponse, IncomePaymen
 import { chipFor, isWeekend } from "@/lib/calendar";
 import { formatLongDate, formatShortDate, formatTime } from "@/lib/dates";
 import { earningsTimeText, epsText, fiscalLabel } from "@/lib/earnings";
+import { describeMacro } from "@/lib/macro";
 import { arrow, direction, formatDecimal, formatPct, formatThb, formatThbSigned, formatUsd } from "@/lib/format";
 import { useApi } from "@/lib/use-api";
 
@@ -312,8 +313,10 @@ function describe(
         detail,
       };
     }
-    case "macro":
-      return { tag: "Macro", title: s(e.payload.name) ?? "เหตุการณ์เศรษฐกิจ", detail: [] };
+    case "macro": {
+      const m = describeMacro(e.payload, e.event_time_utc, e.event_date);
+      return { tag: "Macro", title: m.title, detail: m.detail };
+    }
     case "earnings": {
       const label = fiscalLabel(e.payload.quarter, e.payload.fiscal_year);
       const eps = epsText(s(e.payload.eps_estimate), s(e.payload.eps_actual));

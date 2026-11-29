@@ -27,7 +27,7 @@ Trimmed real responses live in `backend/tests/fixtures/<provider>/`.
 | `FXProvider` | Bank of Thailand |
 | `EarningsProvider` (Phase 2) | Finnhub (per symbol) |
 | `NewsProvider` (Phase 2) | Finnhub company-news |
-| `MacroProvider` (Phase 3) | TBD |
+| `MacroProvider` (Phase 3) | Federal Reserve calendar page (FOMC) + FRED (CPI, jobs report) |
 
 ## Provider notes
 
@@ -81,3 +81,14 @@ Trimmed real responses live in `backend/tests/fixtures/<provider>/`.
   `{"moreInformation":[{"message":"Exceed limit period. Limit period is 31 days"}]}`.
 - `result.data.data_detail[] = {"period": "YYYY-MM-DD", "rate": "33.9440000"}` (rate is a string), newest first.
   Only Thai business days.
+
+### Macro events (verified 2026-11-29, Phase 3)
+
+| Need | Source | Result |
+|---|---|---|
+| FOMC meeting dates | `https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm` | ✅ HTML, scriptable (HTTP 200). One panel per year ("2026 FOMC Meetings"), rows `fomc-meeting__month` / `fomc-meeting__date`: "17-18*" (`*` = Summary of Economic Projections), "Apr/May 30-1" across a month end, "22 (notation vote)" (not a meeting). 2026 and 2027 listed. No .ics/JSON. |
+| CPI / Employment Situation dates | bls.gov schedules and `bls.ics` | ❌ **HTTP 403 for scripted requests** (any User-Agent). Not used; we don't impersonate a browser. |
+| CPI / Employment Situation dates | FRED `GET https://api.stlouisfed.org/fred/release/dates?release_id=…&include_release_dates_with_no_data=true&file_type=json&api_key=…` | ✅ free key (fredaccount.stlouisfed.org). CPI = release **10**, Employment Situation = **50**. `{"release_dates":[{"release_id":10,"date":"2026-12-10"}]}` — **dates only, and only about a month ahead** (CPI through 2026-12-10, NFP through 2026-12-04 on 2026-11-29). Release 101 "FOMC Press Release" lists every day: useless. |
+
+- Times are rules, not data: BLS releases at **08:30 New York** (stated on every row of its schedules); the FOMC statement at **14:00 New York** on the meeting's last day. Converted with `America/New_York` (DST-safe): Bangkok 20:30/19:30 and 02:00/01:00 next morning.
+- Events are stored without a ticker, one `source` per kind (`fed_fomc`, `fred_cpi`, `fred_nfp`) so CPI and NFP on the same day don't collide.

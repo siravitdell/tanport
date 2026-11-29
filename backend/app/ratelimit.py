@@ -91,6 +91,8 @@ PROVIDER_LIMITS: dict[str, tuple[int, float]] = {
     "alphavantage": (24, 86_400),  # 25 / day
     "alphavantage_burst": (1, 1.2),  # and max 1 request / second (verified 2026-11-24)
     "bot": (180, 3600),  # 200 / hour
+    "fred": (60, 60),  # no published limit; be polite (a few calls a day are needed)
+    "fed": (10, 3600),  # federalreserve.gov HTML page, once a day
 }
 
 

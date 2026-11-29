@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     tiingo_api_key: SecretStr = SecretStr("")
     alphavantage_api_key: SecretStr = SecretStr("")
     bot_api_token: SecretStr = SecretStr("")
+    fred_api_key: SecretStr = SecretStr("")  # CPI / jobs report release dates
 
     # --- domain defaults ---
     withholding_rate: Decimal = Field(default=Decimal("0.15"), ge=0, le=1)

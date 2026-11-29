@@ -108,6 +108,23 @@ async def replace_dividend_events(
     return len(events)
 
 
+async def replace_macro_events(
+    session: AsyncSession, source: str, start: date, end: date, events: Sequence[EventIn]
+) -> int:
+    """Macro events (no ticker) of one source: what the source lists now replaces [start, end]."""
+    await session.execute(
+        delete(Event).where(
+            Event.type == EventType.MACRO.value,
+            Event.ticker.is_(None),
+            Event.source == source,
+            Event.event_date >= start,
+            Event.event_date <= end,
+        )
+    )
+    await upsert_events(session, events)
+    return len(events)
+
+
 async def events_of_type(
     session: AsyncSession, event_type: EventType, tickers: Iterable[str], start: date, end: date
 ) -> Sequence[Event]:
