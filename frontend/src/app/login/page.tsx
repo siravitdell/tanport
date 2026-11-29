@@ -85,10 +85,10 @@ export default function LoginPage() {
       </div>
       <main className="flex flex-1 items-start justify-center px-4 pb-16 sm:items-center">
         <div className="w-full max-w-sm">
-          <div className="mb-8 flex items-center gap-3 text-2xl font-bold">
+          <h1 className="mb-8 flex items-center gap-3 text-2xl font-bold">
             <Logo />
             TanPort
-          </div>
+          </h1>
 
           <div className="rounded-2xl border border-line bg-surface p-6 sm:p-8">
             <div role="tablist" className="mb-6 grid grid-cols-2 gap-1 rounded-xl bg-surface-2 p-1">

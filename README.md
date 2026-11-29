@@ -126,7 +126,7 @@ The import is **all-or-nothing**: if any row is invalid, nothing is saved, and t
 | `cleanup_sessions` | 04:00 |
 
 Run exactly one worker. Each job holds a Redis lock, so overlapping runs are skipped, and every job is safe to re-run.
-The last success and the last error for each job are stored in the Redis hashes `jobs:last_success` / `jobs:last_error`.
+The last success and the last error for each job (also when run by hand with `python -m`) are stored in the Redis hashes `jobs:last_success` / `jobs:last_error`; the header shows the last sync and **ตั้งค่า → สถานะข้อมูล** shows each job and how old each kind of data is.
 
 Any job can also be run by hand, for example right after importing holdings:
 
@@ -231,6 +231,7 @@ All endpoints except health, register and login need a logged-in session cookie.
 | `GET` | `/api/day/{date}?news_per_ticker=10` | one US trading date: portfolio and every holding's move (shares held that day), events, that New York day's news per ticker (top N + total) |
 | `GET` | `/api/earnings/upcoming?days=90` | next earnings of the holdings: US date, before open / after close and that moment in UTC, EPS estimate |
 | `GET` | `/api/income/projection?monthly_dca_thb=6500&years=5` | "if I keep DCA-ing": today's net dividends a year + what the monthly DCA adds (12-month dividends ÷ latest price per ticker, split by the DCA mix, no growth); the parts are returned so the page can recompute instantly |
+| `GET` | `/api/status` | when each job last succeeded / failed (worker or `python -m` runs), latest close / FX / news, each holding's dividend sync time |
 | `GET` | `/api/income/monthly?year=YYYY` | net THB dividends per month (received vs upcoming), every payment with the FX rate used, per-holding totals and yield on cost |
 
 ## Roadmap
@@ -258,5 +259,6 @@ All endpoints except health, register and login need a logged-in session cookie.
 **Phase 3**: macro events (FOMC/CPI/NFP), DCA income projection, polish (the LINE digest was dropped)
 - [x] Macro events: FOMC (Fed calendar page) + CPI/NFP (FRED), Bangkok times
 - [x] Dividend projection ("ถ้า DCA ต่อแบบนี้…" card on the income page)
+- [x] Polish: last sync in the header, data status page, stale-dividend notice, skip link, accessibility check of every page
 
 **Phase 4 (last)**: LLM news summaries (Thai) with an importance score; news chips on the calendar grid

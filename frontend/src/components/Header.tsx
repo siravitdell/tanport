@@ -6,8 +6,10 @@ import { usePathname } from "next/navigation";
 import { useUser } from "@/components/AuthProvider";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import type { QuotesResponse } from "@/lib/api";
+import type { QuotesResponse, StatusResponse } from "@/lib/api";
 import { formatShortDate, formatTime } from "@/lib/dates";
+import { bangkokToday } from "@/lib/calendar";
+import { bangkokDateOf } from "@/lib/earnings";
 import { formatDecimal } from "@/lib/format";
 import { useApi } from "@/lib/use-api";
 
@@ -21,6 +23,7 @@ export function Header() {
   const pathname = usePathname();
   const user = useUser();
   const { data: quotes } = useApi<QuotesResponse>("/api/quotes");
+  const { data: status } = useApi<StatusResponse>("/api/status");
   const onSettings = pathname.startsWith("/settings");
 
   return (
@@ -56,7 +59,7 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-3">
-          <FxNote quotes={quotes} />
+          <SyncNote quotes={quotes} status={status} />
           <Link
             href="/settings"
             aria-label="ตั้งค่า"
@@ -75,19 +78,36 @@ export function Header() {
   );
 }
 
-/** "ราคา ณ 04:00 · 1 USD = 32.94 บาท" — which time the prices are from and which FX rate is used. */
-function FxNote({ quotes }: { quotes: QuotesResponse | undefined }) {
-  if (!quotes) return null;
+/** "ซิงก์ล่าสุด 11:20 น. · 1 USD = 33.98 บาท" (mockup), plus a warning when a job is failing. */
+function SyncNote({ quotes, status }: { quotes: QuotesResponse | undefined; status: StatusResponse | undefined }) {
   const parts: string[] = [];
-  if (quotes.as_of_utc) parts.push(`ราคา ณ ${formatTime(quotes.as_of_utc)}`);
-  if (quotes.fx) {
+  if (status?.last_sync_utc) {
+    const at = status.last_sync_utc;
+    const day = bangkokDateOf(at); // only rendered client-side (status comes from a fetch)
+    const today = day === bangkokToday();
+    parts.push(`ซิงก์ล่าสุด ${today ? "" : `${formatShortDate(day)} `}${formatTime(at)} น.`);
+  }
+  if (quotes?.fx) {
     const rate = `1 USD = ${formatDecimal(quotes.fx.usd_thb, 2)} บาท`;
     parts.push(quotes.fx.is_fallback ? `${rate} (เรท ${formatShortDate(quotes.fx.rate_date)})` : rate);
   }
-  if (!parts.length) return null;
-  return <p className="num hidden text-sm text-muted lg:block">{parts.join(" · ")}</p>;
+  const failing = status?.jobs.filter((j) => j.last_error) ?? [];
+  if (!parts.length && !failing.length) return null;
+  return (
+    <p className="num hidden items-center gap-2 text-sm text-muted lg:flex">
+      {parts.join(" · ")}
+      {failing.length > 0 && (
+        <Link
+          href="/settings#status"
+          className="font-sans text-down underline"
+          title={failing.map((j) => j.id).join(", ")}
+        >
+          ⚠ ซิงก์มีปัญหา {failing.length} รายการ
+        </Link>
+      )}
+    </p>
+  );
 }
-
 function GearIcon() {
   return (
     <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>

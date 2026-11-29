@@ -20,6 +20,7 @@ from app.api import (
     prices,
     quotes,
     settings,
+    status,
     trades,
 )
 from app.config import get_settings
@@ -58,6 +59,7 @@ def create_app() -> FastAPI:
     app.include_router(earnings.router)
     app.include_router(income.router)
     app.include_router(settings.router)
+    app.include_router(status.router)
     return app
 
 

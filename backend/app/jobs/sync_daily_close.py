@@ -18,6 +18,7 @@ from app.config import get_settings
 from app.domain.market import NEW_YORK
 from app.jobs.lock import job_lock
 from app.jobs.runtime import open_runtime
+from app.jobs.stamps import run_job
 from app.logs import configure_logging
 from app.providers.base import PriceHistoryProvider, ProviderResponseError, ProviderUnavailableError
 from app.services.daily_close import DailyCloseResult, DailyCloseService
@@ -82,7 +83,7 @@ async def run(
 async def _main() -> None:
     configure_logging(get_settings().log_level)
     async with open_runtime() as rt:
-        await run(rt.session_factory, rt.redis, rt.tiingo_prices())
+        await run_job(JOB, lambda: run(rt.session_factory, rt.redis, rt.tiingo_prices()), rt.redis)
 
 
 if __name__ == "__main__":

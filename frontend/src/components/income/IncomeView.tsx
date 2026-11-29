@@ -9,6 +9,7 @@ import { useApi } from "@/lib/use-api";
 
 import { DcaCard } from "./DcaCard";
 import { HoldingsIncomeTable } from "./HoldingsIncomeTable";
+import { StaleDividends } from "./StaleDividends";
 import { IncomeChart } from "./IncomeChart";
 
 const noSubscribe = () => () => {};
@@ -67,6 +68,7 @@ function Income({ thisYear }: { thisYear: number }) {
         !error && <p className="text-sm text-muted">กำลังโหลด…</p>
       ) : (
         <>
+          <StaleDividends />
           <Cards income={income} ratePct={ratePct ?? ""} />
           <IncomeChart income={income} />
           {/* minmax(0, …): the table may scroll inside its card on phones, not widen the page */}

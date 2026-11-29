@@ -29,7 +29,6 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.base import BaseTrigger
 from apscheduler.triggers.cron import CronTrigger
 from apscheduler.triggers.date import DateTrigger
-from redis.asyncio import Redis
 
 from app.config import get_settings
 from app.jobs import (
@@ -42,13 +41,12 @@ from app.jobs import (
     sync_quotes,
 )
 from app.jobs.runtime import Runtime, macro_providers, open_runtime
+from app.jobs.stamps import run_job
 from app.logs import configure_logging
 from app.store.users import delete_expired_sessions
 
 log = structlog.get_logger()
 
-LAST_SUCCESS_KEY = "jobs:last_success"  # hash: job id -> ISO time
-LAST_ERROR_KEY = "jobs:last_error"  # hash: job id -> "ISO time | error"
 
 JobFn = Callable[[Runtime], Awaitable[Any]]
 
@@ -120,24 +118,6 @@ def job_specs(tz: str, now: datetime | None = None) -> list[JobSpec]:
         ),
         JobSpec("cleanup_sessions", cron(hour=4, minute=0), _cleanup_sessions, 3600),
     ]
-
-
-async def run_job(job_id: str, fn: Callable[[], Awaitable[Any]], redis: Redis) -> None:
-    """Run one job; log and record the outcome. Never lets an error kill the scheduler."""
-    started = datetime.now(UTC)
-    structlog.contextvars.bind_contextvars(job=job_id)
-    try:
-        result = await fn()
-    except Exception as exc:  # logged with traceback and recorded — not swallowed
-        log.exception("job.error", error=f"{type(exc).__name__}: {exc}")
-        await redis.hset(
-            LAST_ERROR_KEY, job_id, f"{started.isoformat()} | {type(exc).__name__}: {exc}"
-        )
-    else:
-        log.info("job.finished", result=repr(result)[:300])
-        await redis.hset(LAST_SUCCESS_KEY, job_id, started.isoformat())
-    finally:
-        structlog.contextvars.unbind_contextvars("job")
 
 
 def build_scheduler(rt: Runtime) -> AsyncIOScheduler:

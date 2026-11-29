@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { useUser } from "@/components/AuthProvider";
+import { DataStatus } from "@/components/settings/DataStatus";
 import { ApiError, type SettingsResponse, api } from "@/lib/api";
 import { addDecimals, formatDecimal, isDecimal, shiftDecimal } from "@/lib/format";
 import { useApi } from "@/lib/use-api";
@@ -23,6 +24,7 @@ export function SettingsView() {
       )}
       {/* mounted once with the loaded values; after a save its own state already matches */}
       {data ? <SettingsForm initial={data} onSaved={reload} /> : !error && <p className="text-sm text-muted">กำลังโหลด…</p>}
+      <DataStatus />
       <Account />
     </div>
   );
@@ -131,7 +133,7 @@ function SettingsForm({ initial, onSaved }: { initial: SettingsResponse; onSaved
 
       <section className={card}>
         <h2 className="text-lg font-bold">สัดส่วน DCA</h2>
-        <p className="mt-1 text-sm text-muted">เงินที่ DCA แต่ละเดือนแบ่งไปหุ้นไหนกี่ % ใช้ในหน้าคาดการณ์ปันผล (เร็ว ๆ นี้)</p>
+        <p className="mt-1 text-sm text-muted">เงินที่ DCA แต่ละเดือนแบ่งไปหุ้นไหนกี่ % ใช้ในการ์ด “ถ้า DCA ต่อแบบนี้…” ในหน้ารายได้</p>
         <ul className="mt-4 space-y-2">
           {rows.map((r) => (
             <li key={r.id} className="flex items-center gap-2">

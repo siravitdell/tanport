@@ -10,13 +10,8 @@ from redis.asyncio import Redis
 
 from app.config import Settings
 from app.jobs.runtime import Runtime
-from app.worker import (
-    LAST_ERROR_KEY,
-    LAST_SUCCESS_KEY,
-    build_scheduler,
-    job_specs,
-    run_job,
-)
+from app.jobs.stamps import LAST_ERROR_KEY, LAST_SUCCESS_KEY, run_job
+from app.worker import build_scheduler, job_specs
 
 BKK = ZoneInfo("Asia/Bangkok")
 # Wed 16 Dec 2026, 05:01 in Bangkok (a :00 or :05 time would itself be a valid quotes slot)

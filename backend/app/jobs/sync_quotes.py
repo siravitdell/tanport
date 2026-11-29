@@ -18,6 +18,7 @@ from app.config import get_settings
 from app.domain.market import in_quote_window
 from app.jobs.lock import job_lock
 from app.jobs.runtime import open_runtime
+from app.jobs.stamps import run_job
 from app.logs import configure_logging
 from app.providers.base import ProviderResponseError, ProviderUnavailableError, QuoteProvider
 from app.store.db import SessionFactory
@@ -77,9 +78,12 @@ async def run(
 async def _main(force: bool) -> None:
     configure_logging(get_settings().log_level)
     async with open_runtime() as rt:
-        result = await run(rt.session_factory, rt.redis, rt.finnhub_quotes(), force=force)
-        if result.skipped:
-            log.info("job.skipped", job=JOB, reason=result.skipped)
+        # the outcome (also "skipped: market closed") is logged and recorded by run_job
+        await run_job(
+            JOB,
+            lambda: run(rt.session_factory, rt.redis, rt.finnhub_quotes(), force=force),
+            rt.redis,
+        )
 
 
 if __name__ == "__main__":

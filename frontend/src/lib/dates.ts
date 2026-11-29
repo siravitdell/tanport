@@ -48,6 +48,21 @@ export function formatLongDate(isoDate: string): string {
 
 export const WEEKDAYS_MON_FIRST = ["จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส.", "อา."];
 
+/** "เมื่อสักครู่" / "15 นาทีที่แล้ว" / "3 ชั่วโมงที่แล้ว" / "2 วันที่แล้ว" */
+export function formatAgo(isoDateTime: string, now: Date = new Date()): string {
+  const minutes = Math.floor((now.getTime() - new Date(isoDateTime).getTime()) / 60_000);
+  if (minutes < 1) return "เมื่อสักครู่";
+  if (minutes < 60) return `${minutes} นาทีที่แล้ว`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} ชั่วโมงที่แล้ว`;
+  return `${Math.floor(hours / 24)} วันที่แล้ว`;
+}
+
+/** Whole days between an instant and now (0 = within the last 24 h). */
+export function daysSince(isoDateTime: string, now: Date = new Date()): number {
+  return Math.floor((now.getTime() - new Date(isoDateTime).getTime()) / 86_400_000);
+}
+
 /** "2026-11-25T21:00:00Z" → "04:00" in Bangkok. */
 export function formatTime(isoDateTime: string): string {
   return timeFmt.format(new Date(isoDateTime));

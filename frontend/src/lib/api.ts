@@ -160,6 +160,25 @@ export interface ProjectionResponse {
   unknown: string[];
 }
 
+// --- status (backend/app/api/status.py) ---
+
+export interface StatusResponse {
+  last_sync_utc: IsoDateTime | null;
+  jobs: Array<{
+    id: string;
+    last_success_utc: IsoDateTime | null;
+    last_error_utc: IsoDateTime | null; // only when newer than the last success
+    last_error: string | null;
+  }>;
+  prices_latest_date: IsoDate | null;
+  fx_latest_date: IsoDate | null;
+  news_latest_utc: IsoDateTime | null;
+  dividends: Array<{ ticker: string; last_sync_utc: IsoDateTime | null }>; // oldest first
+}
+
+/** Dividend data older than this is called out (Alpha Vantage's free quota can lag). */
+export const DIVIDENDS_STALE_DAYS = 3;
+
 // --- settings (backend/app/api/settings.py) ---
 
 export interface SettingsResponse {
