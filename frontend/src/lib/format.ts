@@ -91,6 +91,18 @@ export function mulDecimals(a: string, b: string): string {
   return fromScaled(x.negative !== y.negative ? -n : n, x.scale + y.scale);
 }
 
+/** value ÷ a whole number, rounded half-up to dp places: divideByInt("5610", 12, 2) → "467.50". */
+export function divideByInt(value: string, divisor: number, dp: number): string {
+  if (!Number.isInteger(divisor) || divisor <= 0) throw new Error(`bad divisor ${divisor}`);
+  const p = parts(value);
+  // value × 10^(dp+1) as an integer, then ÷ divisor, then round the last digit half-up
+  const extra = dp + 1 - p.scale;
+  const n = extra >= 0 ? BigInt(p.digits) * BigInt(10) ** BigInt(extra) : BigInt(p.digits) / BigInt(10) ** BigInt(-extra);
+  const q = n / BigInt(divisor);
+  const rounded = (q + BigInt(5)) / BigInt(10);
+  return fromScaled(p.negative && rounded !== BigInt(0) ? -rounded : rounded, dp);
+}
+
 /** "-" in front of a decimal string, the sign of "-x" flipped. */
 export function negate(value: string): string {
   const v = value.trim();

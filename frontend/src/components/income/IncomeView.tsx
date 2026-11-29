@@ -7,6 +7,7 @@ import { bangkokToday } from "@/lib/calendar";
 import { formatDecimal, formatThb, shiftDecimal } from "@/lib/format";
 import { useApi } from "@/lib/use-api";
 
+import { DcaCard } from "./DcaCard";
 import { HoldingsIncomeTable } from "./HoldingsIncomeTable";
 import { IncomeChart } from "./IncomeChart";
 
@@ -68,7 +69,11 @@ function Income({ thisYear }: { thisYear: number }) {
         <>
           <Cards income={income} ratePct={ratePct ?? ""} />
           <IncomeChart income={income} />
-          <HoldingsIncomeTable income={income} />
+          {/* minmax(0, …): the table may scroll inside its card on phones, not widen the page */}
+          <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_440px]">
+            <HoldingsIncomeTable income={income} />
+            <DcaCard />
+          </div>
         </>
       )}
     </div>

@@ -231,6 +231,7 @@ All endpoints except health, register and login need a logged-in session cookie.
 | `GET` | `/api/calendar?from=YYYY-MM-DD&to=YYYY-MM-DD` | per day: status (`ok`/`no_data`/`future`/`closed`), portfolio change, events (≤ 62 days); `period` = compounded change over the range |
 | `GET` | `/api/day/{date}?news_per_ticker=10` | one US trading date: portfolio and every holding's move (shares held that day), events, that New York day's news per ticker (top N + total) |
 | `GET` | `/api/earnings/upcoming?days=90` | next earnings of the holdings: US date, before open / after close and that moment in UTC, EPS estimate |
+| `GET` | `/api/income/projection?monthly_dca_thb=6500&years=5` | "if I keep DCA-ing": today's net dividends a year + what the monthly DCA adds (12-month dividends ÷ latest price per ticker, split by the DCA mix, no growth); the parts are returned so the page can recompute instantly |
 | `GET` | `/api/income/monthly?year=YYYY` | net THB dividends per month (received vs upcoming), every payment with the FX rate used, per-holding totals and yield on cost |
 
 ## Roadmap
@@ -257,5 +258,6 @@ All endpoints except health, register and login need a logged-in session cookie.
 
 **Phase 3**: LINE morning digest, macro events (FOMC/CPI/NFP), DCA income projection, polish
 - [x] Macro events: FOMC (Fed calendar page) + CPI/NFP (FRED), Bangkok times
+- [x] Dividend projection ("ถ้า DCA ต่อแบบนี้…" card on the income page)
 
 **Phase 4 (last)**: LLM news summaries (Thai) with an importance score; news chips on the calendar grid

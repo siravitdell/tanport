@@ -5,7 +5,6 @@ GET /api/fx?date= — the USD/THB rate that applies to a date (pre-fills the tra
 from __future__ import annotations
 
 from datetime import date
-from decimal import Decimal
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, status
@@ -17,9 +16,8 @@ from app.domain.errors import NoFxRateError
 from app.domain.market import BANGKOK
 from app.domain.trades import portfolio_view
 from app.services.fx import fx_rate_on
+from app.services.prices import latest_prices
 from app.store import trades as trades_repo
-from app.store.prices import recent_prices
-from app.store.quote_cache import load_quotes
 
 router = APIRouter(tags=["portfolio"])
 
@@ -98,13 +96,7 @@ async def get_portfolio(
 
     books = await trades_repo.books_for(session, user.id)
     open_tickers = [t for t, b in books.items() if b.shares > 0]
-    prices: dict[str, Decimal] = {}
-    source: dict[str, str] = {}
-    for ticker, quote in (await load_quotes(redis, open_tickers)).items():
-        prices[ticker], source[ticker] = quote.price, "quote"
-    for ticker in open_tickers:
-        if ticker not in prices and (last := await recent_prices(session, ticker, 1)):
-            prices[ticker], source[ticker] = last[-1].close, "close"
+    prices, source = await latest_prices(session, redis, open_tickers)
 
     view = portfolio_view(books, prices, fx.rate)
     t = view.totals

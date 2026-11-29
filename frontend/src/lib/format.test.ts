@@ -5,6 +5,7 @@ import {
   addDecimals,
   arrow,
   direction,
+  divideByInt,
   formatDecimal,
   formatPct,
   formatSigned,
@@ -102,6 +103,17 @@ describe("exact decimal arithmetic", () => {
     assert.equal(mulDecimals("0", "-3"), "0");
     // a trade: 1.5 × 585.40 + 0.9 fee, at 33.20
     assert.equal(formatDecimal(mulDecimals(addDecimals([mulDecimals("1.5", "585.40"), "0.9"]), "33.20"), 2), "29,182.80");
+  });
+
+  it("divideByInt", () => {
+    assert.equal(divideByInt("5610", 12, 2), "467.50");
+    assert.equal(divideByInt("100", 3, 2), "33.33");
+    assert.equal(divideByInt("200", 3, 2), "66.67"); // half-up
+    assert.equal(divideByInt("1", 8, 2), "0.13"); // 0.125
+    assert.equal(divideByInt("6783.4", 12, 0), "565");
+    assert.equal(divideByInt("-10", 4, 1), "-2.5");
+    assert.equal(divideByInt("0.123456789", 1, 3), "0.123"); // more decimals than kept
+    assert.throws(() => divideByInt("1", 0, 2));
   });
 
   it("negate and isDecimal", () => {

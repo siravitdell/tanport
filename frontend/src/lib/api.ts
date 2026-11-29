@@ -142,6 +142,24 @@ export interface IncomeResponse {
   missing_fx: IsoDate[];
 }
 
+export interface ProjectionResponse {
+  usd_thb: DecimalString;
+  fx_rate_date: IsoDate;
+  withholding_rate: DecimalString;
+  dca_split: Record<string, DecimalString>;
+  current_net_thb: DecimalString; // per year
+  current_value_thb: DecimalString;
+  net_yield_on_new_money: DecimalString; // projected = current + monthly × 12 × years × this
+  gross_yield_pct: DecimalString;
+  tickers: Array<{
+    ticker: string;
+    dividends_12m: DecimalString | null;
+    price: DecimalString | null;
+    gross_yield_pct: DecimalString | null;
+  }>;
+  unknown: string[];
+}
+
 // --- settings (backend/app/api/settings.py) ---
 
 export interface SettingsResponse {
