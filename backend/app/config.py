@@ -40,8 +40,6 @@ class Settings(BaseSettings):
     # --- LLM / notifications (later phases) ---
     anthropic_api_key: SecretStr = SecretStr("")
     llm_model: str = ""
-    line_channel_access_token: SecretStr = SecretStr("")
-    line_user_id: str = ""
 
     # --- auth ---
     # Registration requires this code; empty = registration disabled.

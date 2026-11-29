@@ -6,7 +6,6 @@ daily price moves, dividends in Thai baht after US withholding tax, earnings, im
 - Daily price change of each holding and of the whole portfolio, in USD and THB
 - Monthly passive income (THB, net of the 15 % W-8BEN withholding)
 - What happened to each holding on any given day
-- A short morning digest on LINE
 
 Small, invite-only, multi-user: each user has their own holdings and settings; market data is shared.
 
@@ -256,7 +255,7 @@ All endpoints except health, register and login need a logged-in session cookie.
 - [x] Company news (`sync_news`, de-duplicated)
 - [x] `GET /api/day/{date}` and the full day panel (holdings' moves, events, news with links)
 
-**Phase 3**: LINE morning digest, macro events (FOMC/CPI/NFP), DCA income projection, polish
+**Phase 3**: macro events (FOMC/CPI/NFP), DCA income projection, polish (the LINE digest was dropped)
 - [x] Macro events: FOMC (Fed calendar page) + CPI/NFP (FRED), Bangkok times
 - [x] Dividend projection ("ถ้า DCA ต่อแบบนี้…" card on the income page)
 

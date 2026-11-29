@@ -11,11 +11,10 @@ import { formatShortDate, formatTime } from "@/lib/dates";
 import { formatDecimal } from "@/lib/format";
 import { useApi } from "@/lib/use-api";
 
-const NAV: Array<{ href: string; label: string; disabled?: boolean }> = [
+const NAV: Array<{ href: string; label: string }> = [
   { href: "/", label: "ปฏิทิน" },
   { href: "/income", label: "รายได้ปันผล" },
   { href: "/portfolio", label: "พอร์ต" },
-  { href: "/digest", label: "LINE digest", disabled: true }, // Phase 3
 ];
 
 export function Header() {
@@ -39,18 +38,6 @@ export function Header() {
         >
           {NAV.map((item) => {
             const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
-            if (item.disabled) {
-              return (
-                <span
-                  key={item.href}
-                  title="เร็ว ๆ นี้"
-                  aria-disabled
-                  className="hidden cursor-not-allowed rounded-xl px-4 py-2 font-medium text-muted sm:block"
-                >
-                  {item.label}
-                </span>
-              );
-            }
             return (
               <Link
                 key={item.href}

@@ -3,13 +3,12 @@
 A small invite-only multi-user web app (a few users: family/friends) that shows, on one calendar, everything happening to the stocks each user holds:
 price moves, dividends (in THB, after US withholding tax), earnings, important news, and macro events.
 
-UI reference: screenshots of the approved mockup live in `/docs/mockups/` — match them.
+UI reference: screenshots of the approved mockup live in `/docs/mockups/` — match them (except `LINE morning digest@2x.png`: LINE is not part of the app).
 
 ## Goals
 - See daily price moves of each holding and of the whole portfolio, in USD and THB.
 - See monthly passive income (THB) at a glance.
 - Know what is happening to each holding on any given day.
-- Get a short morning digest on LINE.
 
 ## Tech stack
 - **Backend:** Python 3.12+, managed with **uv** (`pyproject.toml` + `uv.lock`)
@@ -24,7 +23,7 @@ UI reference: screenshots of the approved mockup live in `/docs/mockups/` — ma
   - **Quality:** `ruff` (lint + format), `mypy`, `pytest` + `pytest-asyncio` + `respx`
 - **DB / cache:** PostgreSQL, Redis (run both via `docker-compose.yml`)
 - **Frontend:** Next.js (App Router) + TypeScript + Tailwind
-- **Notifications:** LINE Messaging API (LINE Notify is discontinued — do not use it)
+- **Notifications:** none (LINE was dropped; no push notifications)
 - **LLM (news summary):** Claude API, model name from env var `LLM_MODEL`
 
 ## Repo layout
@@ -106,7 +105,6 @@ Run exactly one worker process. Each job takes a Redis lock so an overlapping ru
 | sync_earnings | daily 06:00 | next 90 days of earnings |
 | sync_macro | daily 06:00 | FOMC, CPI, NFP |
 | sync_news | every 30 min | fetch → dedupe by URL & near-duplicate headline (LLM summary + importance: Phase 4) |
-| send_digest | daily 07:00 | LINE message: today/tonight events + top news |
 
 All jobs must be idempotent and safe to re-run.
 
@@ -174,8 +172,8 @@ Default DCA split for new users: VOO 70 / QQQM 20 / SCHD 10.
 ## Milestones
 1. **Phase 1:** docker-compose, migrations, holdings CRUD + CSV import, quotes + daily closes, portfolio daily change, dividend sync, FX, monthly calendar with price %, prices strip, income chart.
 2. **Phase 2:** earnings + news sync (de-duplicated, no LLM yet), big-move events, day detail view (raw headlines with links until news is scored).
-3. **Phase 3:** LINE digest, macro events, projection page, polish.
-4. **Phase 4 (last):** LLM news summary + importance; then news chips on the grid (importance ≥ 4), "likely cause" news picked by importance, and top news in the LINE digest.
+3. **Phase 3:** macro events, projection, polish (LINE digest dropped).
+4. **Phase 4 (last):** LLM news summary + importance; then news chips on the grid (importance ≥ 4), and "likely cause" news picked by importance.
 
 Finish and verify one phase before starting the next.
 
